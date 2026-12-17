@@ -1,4 +1,4 @@
-# RP CONTROL · PREVINTEGRA
+# VIGÍA · PREVINTEGRA
 
 App web (PWA) para el informe semanal del recurso preventivo.
 
