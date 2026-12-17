@@ -198,7 +198,7 @@ V.home=()=>{const bor=S.list.filter(r=>r.estado==='borrador');const cer=S.list.f
  +'<div class="row between foot"><span class="note">Los informes se guardan en este dispositivo. Envíalos siempre en PDF por WhatsApp o correo.</span><button class="btn ghost sm" data-act="datos">Mis datos</button></div>'};
 function primerUso(edit){return '<section class="hero"><small>'+(edit?'Mis datos':'Bienvenido a VIGÍA')+'</small><h1>'+(edit?'Tus datos':'¿Cómo te llamas?')+'</h1><p>'+(edit?'Se usan en la cabecera y en la firma de tus informes.':'Tu nombre aparecerá en todos tus informes. Solo te lo pediremos esta vez; podrás cambiarlo en "Mis datos".')+'</p>'
  +'<label class="f"><span>Nombre y apellidos</span><input id="cfN" autocomplete="name" value="'+esc(S.cfg.nombre)+'"></label><label class="f"><span>Teléfono (opcional)</span><input id="cfT" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(S.cfg.tel)+'"></label>'
- +'<button class="big" data-act="guardarDatos"><b>'+(edit?'Guardar':'Empezar')+'</b></button>'+(edit?'<button class="btn ghost" data-act="home" style="margin-top:8px">Cancelar</button>':'')+'</section>'}
+ +'<button class="big" data-act="guardarDatos"><b>'+(edit?'Guardar':'Empezar')+'</b></button>'+(edit?'<button class="btn ghost" data-act="home" style="margin-top:8px">Cancelar</button><button class="btn ghost danger" data-act="borrarDatos" style="margin-top:8px">Borrar mis datos</button>':'')+'</section>'}
 V.datos=()=>primerUso(1);
 function installHTML(){if(ENV.inst==='available')return '<div class="card row"><span>Instálala en este ordenador con su propia ventana.</span><button class="btn" data-act="instalar">Instalar</button></div>';
  if(ENV.bip)return '<div class="card row"><span>Instala la aplicación en este dispositivo.</span><button class="btn pri" data-act="pwa">Instalar app</button></div>';
@@ -359,6 +359,7 @@ function confirmar(tit,txt,ok,fn){const b=document.createElement('div');b.classN
 function saveObra(o){if(!(o.nombre||'').trim())return;const i=S.obras.findIndex(x=>x.nombre.trim().toLowerCase()===o.nombre.trim().toLowerCase());if(i>=0)S.obras.splice(i,1);S.obras.unshift(clone(o));S.obras=S.obras.slice(0,15);return KV.set('obras',S.obras)}
 const ACT={};
 ACT.datos=()=>{S.view='datos';render()};
+ACT.borrarDatos=()=>confirmar('¿Borrar tus datos?','Se quitan tu nombre y tu teléfono de este dispositivo. Los informes que ya hiciste no se borran. Después te pediremos el nombre otra vez.','Borrar',async()=>{S.cfg.nombre='';S.cfg.tel='';await KV.set('cfg',S.cfg);S.view='home';render();toast('Datos borrados.')});
 ACT.guardarDatos=async()=>{const n=($('#cfN').value||'').trim().replace(/\s+/g,' ');if(n.length<3)return toast('Escribe tu nombre y apellidos.',1);S.cfg.nombre=n;S.cfg.tel=($('#cfT').value||'').trim();await KV.set('cfg',S.cfg);S.view='home';render();toast('Datos guardados.')};
 ACT.verPdfId=async d=>{S.r=await KV.get('inf:'+d.id);if(!S.r)return toast('Informe no encontrado.',1);S.view='resumen';render();verPDF()};
 ACT.home=async()=>{clearTimeout(svT);if(S.r&&S.r.estado==='borrador')await KV.set('inf:'+S.r.id,S.r);await cargar();S.view='home';S.r=null;render()};
